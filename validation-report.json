@@ -1,0 +1,15 @@
+{
+  "Name": "Avarice",
+  "Version": "2.2.0.15",
+  "SourceCommit": "0d207a17ed4c9ac17faa2285744e97a242406c82",
+  "BaseVersion": "2.2.0.13",
+  "BaseCommit": "b126379aa6958eded03d57a27c317dcd7d76ca93",
+  "ConfigSchemaAndUiPreserved": true,
+  "OtherJobRulesPreserved": true,
+  "ViperUsesNativeStateBeforeRSR": true,
+  "WrathIntegrationAdded": false,
+  "ZipSHA256": "2580C389E9817E7301BDE50A57517327E06BF5EDA34BC205ECF2D03C21123475",
+  "DllSHA256": "BE0A382D5760D5602A0EBC257B86F246FF6C94FF6D257953E87A6D4D228A79CA",
+  "InGameTested": false,
+  "GameFpsMeasured": false
+}
