@@ -1,14 +1,19 @@
-﻿{
+{
   "Author": "kawaii, NightmareXIV, Wah",
   "Name": "Avarice",
   "InternalName": "Avarice",
   "Description": "Positional feedback with pixel perfect rear/flank tracking, range indicators, and more.",
   "Punchline": "Positional feedback with pixel perfect rear/flank tracking, range indicators, and more.",
   "ApplicableVersion": "any",
-  "RepoUrl": "https://github.com/PunishXIV/Avarice",
-  "IconUrl": "https://s3.puni.sh/media/plugin/11/icon-d95r9462spc.png",
-    "Tags": [
-        "combat"
-    ],
-    "DalamudApiLevel": 15
+  "RepoUrl": "https://github.com/WayneXXDD/Avarice",
+  "IconUrl": "https://raw.githubusercontent.com/WayneXXDD/Avarice/master/Assets/avarice_icon.png",
+  "Tags": [
+    "combat"
+  ],
+  "DalamudApiLevel": 15,
+  "AssemblyVersion": "2.2.0.15",
+  "IsTestingExclusive": false,
+  "DownloadLinkInstall": "https://raw.githubusercontent.com/WayneXXDD/Avarice/plugin-repo/plugins/Avarice/latest.zip",
+  "DownloadLinkUpdate": "https://raw.githubusercontent.com/WayneXXDD/Avarice/plugin-repo/plugins/Avarice/latest.zip",
+  "Changelog": "Based on 2.2.0.13. Correct Viper basic-combo flank/rear routing. Restore Vicewinder Coil hints using native gauge state, prioritizing the shorter buff (rear on a tie), locking the first recommendation and following the actual first Coil. Viper bypasses RSR/Wrath hints. Existing configuration, UI and other-job rules are preserved."
 }

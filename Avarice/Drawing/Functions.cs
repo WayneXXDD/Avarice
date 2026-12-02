@@ -3,7 +3,7 @@ using ECommons.GameFunctions;
 using ECommons.GameHelpers;
 using ECommons.MathHelpers;
 using FFXIVClientStructs.FFXIV.Client.System.Framework;
-using Avarice.Positional;
+using Avarice.StaticData;
 using static Avarice.Drawing.DrawFunctions;
 using static Avarice.Util;
 
@@ -142,10 +142,43 @@ internal static unsafe class Functions
             P.PositionalStatus[1] = 2;
         }
 
-        var hint = Anticipation.Resolve(bnpc);
-        if (hint.Segments.HasFlag(AnticipatedSegments.Rear))
+        // Viper always resolves from native PvE state, before any optional RSR path.
+        if (Svc.Objects.LocalPlayer?.ClassJob.RowId == 41)
+        {
+            switch (global::Avarice.Positional.ViperAnticipation.Current)
+            {
+                case global::Avarice.Positional.ViperHintSide.Rear: DrawRear(); break;
+                case global::Avarice.Positional.ViperHintSide.Flank: DrawSides(); break;
+            }
+            return;
+        }
+
+        if (P.currentProfile.UseRotationSolver && P.RotationSolverWatcher.IPCAvailable) 
+        {
+            switch (P.RotationSolverWatcher.DesiredPositional) 
+            {
+                case EnemyPositional.Flank:
+                    DrawSides();
+                    return;
+                case EnemyPositional.Rear:
+                    DrawRear();
+                    return;
+                case EnemyPositional.None:
+                case EnemyPositional.Front:
+                default: return;
+            }
+        }
+        
+        if(IsMNKAnticipatedRear() || IsDRGAnticipatedRear() || IsNINAnticipatedRear()
+          || IsSAMAnticipatedRear() || IsRPRAnticipatedRear() || IsVPRAnticipatedRear())
+        {
             DrawRear();
-        if (hint.Segments.HasFlag(AnticipatedSegments.Flank))
+        }
+
+        if(IsMNKAnticipatedFlank() || IsDRGAnticipatedFlank() || IsNINAnticipatedFlank()
+          || IsSAMAnticipatedFlank() || IsRPRAnticipatedFlank() || IsVPRAnticipatedFlank())
+        {
             DrawSides();
+        }
     }
 }
