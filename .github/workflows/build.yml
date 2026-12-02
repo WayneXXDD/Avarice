@@ -1,0 +1,35 @@
+name: Build and publish v13 Viper fix
+on:
+  workflow_dispatch:
+  push:
+    branches: [master]
+    paths: ['Avarice/**', 'tests/**', '.github/scripts/**', 'README.md', 'LICENCE.md']
+permissions:
+  contents: write
+concurrency:
+  group: avarice-v13-publish
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          submodules: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Verify v13 baseline, Viper rules and API 15 build
+        run: ./.github/scripts/Build-Plugin.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Avarice-v13-Viper-2.2.0.15
+          path: artifacts/*
+          if-no-files-found: error
+      - name: Publish verified plugin
+        if: github.ref == 'refs/heads/master'
+        run: ./.github/scripts/Publish-Plugin.ps1
