@@ -24,13 +24,13 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           $ErrorActionPreference = 'Stop'
-          function Git([string[]]$Arguments) { & git.exe @Arguments; if ($LASTEXITCODE -ne 0) { throw "Git failed: $($Arguments[0])" } }
+          function Run-Git([string[]]$Arguments) { & git.exe @Arguments; if ($LASTEXITCODE -ne 0) { throw "Git failed: $($Arguments[0])" } }
           if ($env:GITHUB_REPOSITORY -cne 'WayneXXDD/Avarice' -or $env:GITHUB_REF -cne 'refs/heads/master') { throw 'Unexpected target.' }
-          if ((git rev-parse HEAD^) -cne '23f9324e7429fb6cb5b56e2d8511f03b69222401') { throw 'Source changed since review; stop.' }
-          Git @('config','core.autocrlf','false')
-          Git @('restore','--source=b126379aa6958eded03d57a27c317dcd7d76ca93','--staged','--worktree','--','.')
+          if ((git.exe rev-parse 'HEAD^') -cne 'a22c0f18e96729739673ae566aa2852ba2636b8a') { throw 'Source changed since review; stop.' }
+          Run-Git @('config','core.autocrlf','false')
+          Run-Git @('restore','--source=b126379aa6958eded03d57a27c317dcd7d76ca93','--staged','--worktree','--','.')
           $files = @'
-          [{"path":"Avarice/Positional/ViperHintRules.cs","sha":"cd42888ea7fd2e36303516fd8b65e0834c986e9e"},{"path":"Avarice/Positional/ViperAnticipation.cs","sha":"2e3d6b1a2281163fe08f5b358eaf6aad33510a92"},{"path":"Avarice/Util.cs","sha":"9454fe1edb28964db8e5960eb55b3cab2eb0bce7"},{"path":"Avarice/Drawing/Functions.cs","sha":"3d32465778f5a4b06f15959d8c8979f6dd4e215d"},{"path":"Avarice/Avarice.cs","sha":"a27b076ef1b44af1cd6c0ecde38a36674e33350d"},{"path":"Avarice/Avarice.csproj","sha":"f5c591e47482d217abb2828ba68672ad4b607c26"},{"path":"Avarice/Avarice.json","sha":"1d550d2d3a55d41f641312ca7926c8f3b5d42f9e"},{"path":"README.md","sha":"23cad1dc2806e02b36aaf60063a29b277c003947"},{"path":"tests/ViperChecks.csproj","sha":"b44d5418d5b2b8566be6375832829aea8de960c2"},{"path":"tests/Program.cs","sha":"b222c8b8f21db424c31a309416c6b9cbbc4b7003"},{"path":".github/scripts/Verify-Base.py","sha":"48d52d41d62003367e4db3e0585c1caf3a8468f3"},{"path":".github/scripts/Build-Plugin.ps1","sha":"3796fcde3cf5ff70fc8c31349beffc08cb5094a7"},{"path":".github/workflows/build.yml","sha":"db4e31c26d427860bb9db025ce9605ba4f102820"},{"path":".github/scripts/Package-Plugin.ps1","sha":"1b8c324a471697545d61e679b5ca100e539c1c7d"},{"path":".github/scripts/Publish-Plugin.ps1","sha":"e41d980effc3910a549d52e19874df87a27b8eb8"}]
+          [{"path":"Avarice/Positional/ViperHintRules.cs","sha":"cd42888ea7fd2e36303516fd8b65e0834c986e9e"},{"path":"Avarice/Positional/ViperAnticipation.cs","sha":"2e3d6b1a2281163fe08f5b358eaf6aad33510a92"},{"path":"Avarice/Util.cs","sha":"9454fe1edb28964db8e5960eb55b3cab2eb0bce7"},{"path":"Avarice/Drawing/Functions.cs","sha":"3d32465778f5a4b06f15959d8c8979f6dd4e215d"},{"path":"Avarice/Avarice.cs","sha":"a27b076ef1b44af1cd6c0ecde38a36674e33350d"},{"path":"Avarice/Avarice.csproj","sha":"f5c591e47482d217abb2828ba68672ad4b607c26"},{"path":"Avarice/Avarice.json","sha":"1d550d2d3a55d41f641312ca7926c8f3b5d42f9e"},{"path":"README.md","sha":"23cad1dc2806e02b36aaf60063a29b277c003947"},{"path":"tests/ViperChecks.csproj","sha":"b44d5418d5b2b8566be6375832829aea8de960c2"},{"path":"tests/Program.cs","sha":"b222c8b8f21db424c31a309416c6b9cbbc4b7003"},{"path":".github/scripts/Verify-Base.py","sha":"48d52d41d62003367e4db3e0585c1caf3a8468f3"},{"path":".github/scripts/Build-Plugin.ps1","sha":"3796fcde3cf5ff70fc8c31349beffc08cb5094a7"},{"path":".github/workflows/build.yml","sha":"db4e31c26d427860bb9db025ce9605ba4f102820"},{"path":".github/scripts/Package-Plugin.ps1","sha":"1b8c324a471697545d61e679b5ca100e539c1c7d"},{"path":".github/scripts/Publish-Plugin.ps1","sha":"9276f78c591e959e85b8976a3b97c7afc4e2989c"}]
           '@ | ConvertFrom-Json
           $root = [IO.Path]::GetFullPath($PWD.Path).TrimEnd([IO.Path]::DirectorySeparatorChar) + [IO.Path]::DirectorySeparatorChar
           $headers = @{Authorization="Bearer $env:GH_TOKEN"; Accept='application/vnd.github+json'; 'X-GitHub-Api-Version'='2022-11-28'}
@@ -41,14 +41,14 @@ jobs:
               if ($blob.sha -cne $file.sha -or $blob.encoding -cne 'base64') { throw 'Unexpected source blob.' }
               [void][IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($target))
               [IO.File]::WriteAllBytes($target,[Convert]::FromBase64String(($blob.content -replace '\s','')))
-              Git @('add','--',$file.path)
+              Run-Git @('add','--',$file.path)
           }
-          if ((git write-tree) -cne '38d1604cb2070c009e085ae215844ac288ab2c38') { throw 'Reviewed source tree mismatch.' }
-          Git @('restore',"--source=$env:GITHUB_SHA",'--staged','--worktree','--','.github/workflows/prepare-v13.yml')
-          Git @('config','user.name','github-actions[bot]')
-          Git @('config','user.email','41898282+github-actions[bot]@users.noreply.github.com')
-          Git @('commit','-m','Restore v2.2.0.13 baseline and fix Viper positionals')
-          Git @('push','origin','HEAD:refs/heads/master')
+          if ((git write-tree) -cne 'efa64cb192abf8d02fe605a03f0c7df495816371') { throw 'Reviewed source tree mismatch.' }
+          Run-Git @('restore',"--source=$env:GITHUB_SHA",'--staged','--worktree','--','.github/workflows/prepare-v13.yml')
+          Run-Git @('config','user.name','github-actions[bot]')
+          Run-Git @('config','user.email','41898282+github-actions[bot]@users.noreply.github.com')
+          Run-Git @('commit','-m','Restore v2.2.0.13 baseline and fix Viper positionals')
+          Run-Git @('push','origin','HEAD:refs/heads/master')
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '10.0.x'
